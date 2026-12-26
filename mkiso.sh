@@ -219,23 +219,28 @@ build_variant() {
             ;;
     esac
 
-  # CUSTOM
-  FILE_PKGS1="tar xz gzip zstd zip unzip 7zip p7zip ntfs-3g ntfs2btrfs exfat-utils dosfstools btrfs-progs xfsprogs"
-  FILE_PKGS="$FILE_PKGS1 hfsprogs jfsutils nilfs-utils reiserfsprogs udftools"
-  ADD_PKGS="tree bat eza nano vim neovim git curl wget zenity tmux fzf ranger base-devel xtools gparted fastfetch rsync xfce4-screenshooter"
-  T4N_PKGS="tpkg"
+    # CUSTOM
+    FILE_PKGS1="tar xz gzip zstd zip unzip 7zip p7zip ntfs-3g ntfs2btrfs exfat-utils dosfstools btrfs-progs xfsprogs"
+    FILE_PKGS="$FILE_PKGS1 hfsprogs jfsutils nilfs-utils reiserfsprogs udftools"
+    ADD_PKGS="tree bat eza nano vim neovim git curl wget zenity tmux fzf ranger base-devel xtools gparted fastfetch rsync xfce4-screenshooter"
+    T4N_PKGS="tpkg letx"
 
-  # DEFAULT
-  A11Y_PKGS="espeakup void-live-audio brltty"
-  PKGS="dialog cryptsetup lvm2 mdadm void-docs-browse xtools-minimal xmirror chrony tmux xdg-utils $A11Y_PKGS $GRUB_PKGS"
-  FONTS="font-misc-misc terminus-font dejavu-fonts-ttf"
-  WAYLAND_PKGS="$GFX_WL_PKGS $FONTS orca"
-  XORG_PKGS="$GFX_PKGS $FONTS xorg-fonts xorg-server xorg-apps xorg-minimal xorg-input-drivers setxkbmap xauth orca"
+    # DEFAULT
+    A11Y_PKGS="espeakup void-live-audio brltty"
+    PKGS="dialog cryptsetup lvm2 mdadm void-docs-browse xtools-minimal xmirror chrony tmux xdg-utils $A11Y_PKGS $GRUB_PKGS"
+    FONTS="font-misc-misc terminus-font dejavu-fonts-ttf"
+    WAYLAND_PKGS="$GFX_WL_PKGS $FONTS orca xorg-server-xwayland"
+    XORG_PKGS="$GFX_PKGS $FONTS xorg-fonts xorg-server xorg-apps xorg-minimal xorg-input-drivers setxkbmap xauth orca"
+    SERVICE_PKGS="lightdm lightdm-gtk-greeter elogind"
 
-  # VARIANT
-  XFCE_PKGS1="lightdm lightdm-gtk-greeter elogind xfce4 xfce4-pulseaudio-plugin gnome-themes-standard gnome-keyring network-manager-applet thunar-archive-plugin xarchiver firefox gvfs-afc gvfs-mtp gvfs-smb udisks2"
-  XFCE_PKGS="$XFCE_PKGS1 conky tilda cava xfce4-whiskermenu-plugin"
-  SERVICES="chronyd"
+    # XFCE
+    XFCE_PKGS="$SERVICE_PKGS xfce4 xfce4-pulseaudio-plugin gnome-themes-standard gnome-keyring network-manager-applet thunar-archive-plugin xarchiver firefox gvfs-afc gvfs-mtp gvfs-smb udisks2"
+    XFCE_PKGS1="$XFCE_PKGS conky tilda cava xfce4-whiskermenu-plugin"
+
+    # COSMIC
+    COSMIC_PKGS="cosmic-desktop-full"
+
+    SERVICES="sshd chronyd"
 
     LIGHTDM_SESSION=''
 
@@ -251,7 +256,7 @@ build_variant() {
             exit 1
         ;;
         xfce*)
-            PKGS="$PKGS $T4N_PKGS $XORG_PKGS $FILE_PKGS $XFCE_PKGS $ADD_PKGS"
+            PKGS="$XFCE_PKGS $PKGS $T4N_PKGS $XORG_PKGS $FILE_PKGS $ADD_PKGS"
             SERVICES="$SERVICES dbus lightdm NetworkManager polkitd elogind"
             LIGHTDM_SESSION=xfce
             CLI=yes
@@ -263,8 +268,11 @@ build_variant() {
             exit 1
         ;;
         cosmic)
-            >&2 echo "COMING SOON"
-            exit 1
+            PKGS="$SERVICE_PKGS $COSMIC_PKGS $PKGS $T4N_PKGS $XORG_PKGS $WAYLAND_PKGS $FILE_PKGS $ADD_PKGS"
+            SERVICES="$SERVICES dbus lightdm NetworkManager polkitd elogind"
+            LIGHTDM_SESSION=cosmic
+            CLI=yes
+            GUI=yes
         ;;
         *)
             >&2 echo "Unknown variant $variant"

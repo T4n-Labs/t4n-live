@@ -14,7 +14,7 @@ T_PXE_ARCHS=x86_64{,-musl}
 T_WSL_ARCHS={x86_64,aarch64}{,-musl}
 
 LIVE_ARCHS:=$(shell echo $(T_LIVE_ARCHS))
-LIVE_FLAVORS:=base enlightenment xfce mate cinnamon gnome kde lxde lxqt xfce-wayland
+LIVE_FLAVORS:=base xfce mate
 LIVE_PLATFORMS:=pinebookpro x13s
 ARCHS:=$(shell echo $(T_ARCHS))
 PLATFORMS:=$(shell echo $(T_PLATFORMS))
@@ -23,7 +23,7 @@ CLOUD_IMGS:=$(shell echo $(T_CLOUD_IMGS))
 PXE_ARCHS:=$(shell echo $(T_PXE_ARCHS))
 WSL_ARCHS:=$(shell echo $(T_WSL_ARCHS))
 
-ALL_LIVE_ISO=$(foreach arch,$(LIVE_ARCHS), $(foreach flavor,$(LIVE_FLAVORS),void-live-$(arch)-$(DATECODE)-$(flavor).iso))
+ALL_LIVE_ISO=$(foreach arch,$(LIVE_ARCHS), $(foreach flavor,$(LIVE_FLAVORS),t4n-live-$(arch)-$(DATECODE)-$(flavor).iso))
 ALL_ROOTFS=$(foreach arch,$(ARCHS),void-$(arch)-ROOTFS-$(DATECODE).tar.xz)
 ALL_PLATFORMFS=$(foreach platform,$(PLATFORMS),void-$(platform)-PLATFORMFS-$(DATECODE).tar.xz)
 ALL_SBC_IMAGES=$(foreach platform,$(SBC_IMGS),void-$(platform)-$(DATECODE).img.xz)
@@ -34,7 +34,8 @@ ALL_WSL=$(foreach arch,$(WSL_ARCHS),void-$(arch)-$(DATECODE).wsl)
 SUDO := sudo
 
 REPOSITORY := https://repo-default.voidlinux.org/current
-XBPS_REPOSITORY := -r $(REPOSITORY) -r $(REPOSITORY)/musl -r $(REPOSITORY)/aarch64
+REPOSITORY_T4N := https://repo.t4nlabs.web.id
+XBPS_REPOSITORY := -r $(REPOSITORY) -r $(REPOSITORY)/musl -r $(REPOSITORY)/aarch64 -r $(REPOSITORY_T4N)/x86_64 -r $(REPOSITORY_T4N)/x86_64-musl -r $(REPOSITORY_T4N)/aarch64
 COMPRESSOR_THREADS:=$(shell nproc)
 
 all:
@@ -55,7 +56,7 @@ live-iso-all: $(ALL_LIVE_ISO)
 live-iso-all-print:
 	@echo $(ALL_LIVE_ISO) | sed "s: :\n:g"
 
-void-live-%.iso: mkiso.sh
+t4n-live-%.iso: mkiso.sh
 	@[ -n "${CI}" ] && printf "::group::\x1b[32mBuilding $@...\x1b[0m\n" || true
 	$(if $(findstring aarch64,$*), \
 		$(SUDO) ./mkiso.sh -r $(REPOSITORY) -t $* -- -P "$(LIVE_PLATFORMS)", \

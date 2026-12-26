@@ -143,7 +143,7 @@ sudo t4n-installer
 
 ## Documentation
 
-- 📄 [Documentation index](./vdocs/index.md)
+- 📚 [Documentation index](./vdocs/index.md)
 - 🇬🇧 [English documentation](./vdocs/EN/Docs.md)
 - 🇮🇩 [Dokumentasi Bahasa Indonesia](./vdocs/ID/Docs.md)
 

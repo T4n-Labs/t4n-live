@@ -12,6 +12,7 @@
 - [common/ Configuration](#common-configuration)
 - [Kernel Command-line Parameters](#kernel-command-line-parameters)
 - [Packer & Container](#packer--container)
+- [XBPS Key Generation](#xbps-key-generation)
 - [Release & CI](#release--ci)
 
 ## Overview
@@ -125,7 +126,10 @@ t4n-live/
 │   ├── ID/Docs.md
 │   └── EN/Docs.md              ← You are here
 ├── vtools/
-│   └── mkxbpskey.sh            # XBPS key generation utility
+│   ├── key-repo/
+│   │   └── t4nlabs/
+│   │       └── key.pem.pub     # T4n Labs repository public key (OpenSSH)
+│   └── mkxbpskey.sh            # XBPS key (.plist) generator (interactive)
 ├── installer.sh                # T4n OS installer (Bash)
 ├── lib.sh                      # Shared function library
 ├── mkimage.sh                  # ARM flash-ready image generator
@@ -529,6 +533,47 @@ podman build -f container/Containerfile -t t4n-live:latest
 
 # Or with Docker Bake
 docker buildx bake -f container/docker-bake.hcl
+```
+
+## XBPS Key Generation
+
+`vtools/mkxbpskey.sh` converts an OpenSSH public key (`*.pem.pub`) into an XBPS repository key (`.plist`). The default key is `vtools/key-repo/t4nlabs/key.pem.pub`. Requirements: `bash`, `ssh-keygen`, and `base64`.
+
+Without flags, the script asks for the public key file and the output folder. TAB completion and arrow keys work at the prompt. You can also give one flag or two flags:
+
+```bash
+# No flags: prompt for key and output folder
+./vtools/mkxbpskey.sh
+
+# One flag: only prompt for the missing value
+./vtools/mkxbpskey.sh -k vtools/key-repo/t4nlabs/key.pem.pub
+./vtools/mkxbpskey.sh -p keys
+
+# Two flags: no prompts
+./vtools/mkxbpskey.sh -k vtools/key-repo/t4nlabs/key.pem.pub -p keys
+
+# Long options also work
+./vtools/mkxbpskey.sh --key=vtools/key-repo/t4nlabs/key.pem.pub --path=keys
+```
+
+Options:
+
+| Option | Description |
+|---|---|
+| `-k`, `--key <file>` | Path to the OpenSSH public key (`*.pem.pub`) |
+| `-p`, `--path <dir>` | Output folder for the `.plist` file (default: `keys`) |
+| `-h`, `--help` | Show usage help |
+
+The output file is named after the MD5 fingerprint of the key, for example `63:35:0c:65:0d:a5:f1:87:52:7e:c5:e9:13:3a:d6:2a.plist`. The `signature-by` value defaults to `T4n Labs` and can be changed with the `SIGNED_BY` environment variable:
+
+```bash
+SIGNED_BY="My Name" ./vtools/mkxbpskey.sh -k my.pem.pub -p keys
+```
+
+Put the `.plist` file in `keys/` or `common/cli/config/xbps.d/keys/`. `mkrootfs.sh` and `mklive.sh` copy those files to `/var/db/xbps/keys` in the rootfs. To sign a repository, use the matching private key with `xbps-rindex`:
+
+```bash
+xbps-rindex -s --privkey private.pem --signedby "T4n Labs" /path/to/repo
 ```
 
 ## Release & CI

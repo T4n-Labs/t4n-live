@@ -1,4 +1,4 @@
-# VDocs — T4n OS Live Image Documentation
+# Docs — T4n OS Live Image Documentation
 
 > 🇮🇩 [Bahasa Indonesia](./ID/Docs.md) | 🇬🇧 [English](./EN/Docs.md)
 > 📘 [README (ID)](../README.ID.md) | [README (EN)](../README.md)

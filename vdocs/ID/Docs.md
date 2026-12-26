@@ -12,6 +12,7 @@
 - [Konfigurasi common/](#konfigurasi-common)
 - [Parameter Kernel Command-line](#parameter-kernel-command-line)
 - [Packer & Container](#packer--container)
+- [Pembuatan Key XBPS](#pembuatan-key-xbps)
 - [Rilis & CI](#rilis--ci)
 
 ## Gambaran Umum
@@ -125,7 +126,10 @@ t4n-live/
 │   ├── ID/Docs.md              ← Kamu di sini
 │   └── EN/Docs.md
 ├── vtools/
-│   └── mkxbpskey.sh            # Utilitas pembuat key XBPS
+│   ├── key-repo/
+│   │   └── t4nlabs/
+│   │       └── key.pem.pub     # Public key repo T4n Labs (OpenSSH)
+│   └── mkxbpskey.sh            # Pembuat key XBPS (.plist) (interaktif)
 ├── installer.sh                # Installer T4n OS (Bash)
 ├── lib.sh                      # Library fungsi bersama
 ├── mkimage.sh                  # Generator image ARM siap flash
@@ -529,6 +533,47 @@ podman build -f container/Containerfile -t t4n-live:latest
 
 # Atau dengan Docker Bake
 docker buildx bake -f container/docker-bake.hcl
+```
+
+## Pembuatan Key XBPS
+
+`vtools/mkxbpskey.sh` mengubah public key OpenSSH (`*.pem.pub`) menjadi key repo XBPS (`.plist`). Key default ada di `vtools/key-repo/t4nlabs/key.pem.pub`. Skrip butuh `bash`, `ssh-keygen`, dan `base64`.
+
+Tanpa flag, skrip bertanya lokasi file public key dan folder output. Di prompt, TAB melengkapi path dan panah kiri/kanan menggeser kursor. Kamu juga bisa memberi satu flag atau dua flag:
+
+```bash
+# Tanpa flag: ditanya key dan folder output
+./vtools/mkxbpskey.sh
+
+# Satu flag: hanya ditanya nilai yang belum diisi
+./vtools/mkxbpskey.sh -k vtools/key-repo/t4nlabs/key.pem.pub
+./vtools/mkxbpskey.sh -p keys
+
+# Dua flag: tanpa pertanyaan
+./vtools/mkxbpskey.sh -k vtools/key-repo/t4nlabs/key.pem.pub -p keys
+
+# Opsi panjang juga bisa
+./vtools/mkxbpskey.sh --key=vtools/key-repo/t4nlabs/key.pem.pub --path=keys
+```
+
+Opsi:
+
+| Opsi | Fungsi |
+|---|---|
+| `-k`, `--key <file>` | Path file public key OpenSSH (`*.pem.pub`) |
+| `-p`, `--path <dir>` | Folder output file `.plist` (default: `keys`) |
+| `-h`, `--help` | Tampilkan bantuan |
+
+Nama file output mengikuti fingerprint MD5 key, misalnya `63:35:0c:65:0d:a5:f1:87:52:7e:c5:e9:13:3a:d6:2a.plist`. Nilai `signature-by` default `T4n Labs` dan bisa diubah lewat variabel `SIGNED_BY`:
+
+```bash
+SIGNED_BY="Nama Saya" ./vtools/mkxbpskey.sh -k my.pem.pub -p keys
+```
+
+Taruh file `.plist` di `keys/` atau `common/cli/config/xbps.d/keys/`. `mkrootfs.sh` dan `mklive.sh` menyalin file tersebut ke `/var/db/xbps/keys` di rootfs. Untuk menandatangani repo, pakai private key yang cocok dengan `xbps-rindex`:
+
+```bash
+xbps-rindex -s --privkey private.pem --signedby "T4n Labs" /path/ke/repo
 ```
 
 ## Rilis & CI
